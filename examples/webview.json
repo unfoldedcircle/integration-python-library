@@ -3,7 +3,7 @@
   "version": "0.0.1",
   "min_core_api": "0.58.0",
   "name": { "en": "Webview test Python" },
-  "icon": "uc:web",
+  "icon": "uc:globe",
   "description": {
     "en": "Python integration driver example with simple and advanced webview entities."
   },

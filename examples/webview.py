@@ -81,7 +81,7 @@ def create_dashboard_webview(password: str) -> ucapi.Webview:
             Options.DEVICE_API: True,
         },
         attributes={Attributes.STATE: States.ON},
-        icon="uc:web",
+        icon="uc:chart-mixed-up-circle-currency",
         description={
             "en": "Local home energy monitoring dashboard",
             "de": "Lokales Energie-Dashboard",
@@ -132,6 +132,7 @@ if __name__ == "__main__":
         "simple_webview",
         "Unfolded Circle",
         options={Options.URL: "https://www.unfoldedcircle.com"},
+        icon="uc:globe-pointer",
     )
     api.available_entities.add(simple_webview)
 
