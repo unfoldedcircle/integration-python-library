@@ -22,15 +22,10 @@ from ucapi import (
 )
 from ucapi.api_definitions import AssistantSttResponse, AssistantTextResponse
 from ucapi.voice_assistant import Attributes as VAAttr
-from ucapi.voice_assistant import (
-    AudioConfiguration,
-)
+from ucapi.voice_assistant import AudioConfiguration
 from ucapi.voice_assistant import Commands as VACommands
 from ucapi.voice_assistant import Features as VAFeatures
-from ucapi.voice_assistant import (
-    SampleFormat,
-    VoiceAssistantEntityOptions,
-)
+from ucapi.voice_assistant import SampleFormat, VoiceAssistantEntityOptions
 from ucapi.voice_stream import VoiceEndReason, VoiceSession, VoiceSessionClosed
 
 loop = asyncio.new_event_loop()
