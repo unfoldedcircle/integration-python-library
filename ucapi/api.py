@@ -33,11 +33,7 @@ from .api_definitions import WsMsgEvents
 from .entities import Entities
 from .entity import Entity, EntityTypes
 from .media_player import Attributes as MediaAttr
-from .media_player import (
-    BrowseResults,
-    MediaPlayer,
-    SearchResults,
-)
+from .media_player import BrowseResults, MediaPlayer, SearchResults
 from .msg_definitions import BrowseMediaMsgData, SearchMediaMsgData
 
 # Classes are dynamically created at runtime using the Google Protobuf builder pattern.
