@@ -9,11 +9,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Changes in the next release_
 
-### Changed
-- Use pinned GitHub Actions dependencies ([#60](https://github.com/unfoldedcircle/integration-python-library/pull/60)).
-- Add dependabot configuration for GitHub actions.
-
 ---
+
+## v0.8.0 - 2026-12-01
+### Added
+- New webview entity. Requires Remote firmware 2.14.0 or newer ([#77](https://github.com/unfoldedcircle/integration-python-library/pull/77)).
+- `entity_available` and `entity_removed` events with new `Entities.update()` method and `notify` parameter in `add()`,
+  `update()` and `remove()` to inform the Remote about entity changes ([#77](https://github.com/unfoldedcircle/integration-python-library/pull/77)).
+- Add Number entity support by @JackJPowell ([#71](https://github.com/unfoldedcircle/integration-python-library/pull/71)).
+- Add `date`, `duration` and `timestamp` sensor device classes and `custom_label` sensor option ([#72](https://github.com/unfoldedcircle/integration-python-library/pull/72)).
+
+### Changed
+- Supported entity types are queried and cached per WebSocket client connection ([#77](https://github.com/unfoldedcircle/integration-python-library/pull/77)).
+- Sanitize webview authentication header and cookie values in log messages ([#77](https://github.com/unfoldedcircle/integration-python-library/pull/77)).
+- Allow protobuf 7.x ([#76](https://github.com/unfoldedcircle/integration-python-library/pull/76)).
+- Use pinned GitHub Actions dependencies ([#60](https://github.com/unfoldedcircle/integration-python-library/pull/60)).
+- Add dependabot configuration for GitHub Actions and pip by @henrikwidlund ([#61](https://github.com/unfoldedcircle/integration-python-library/pull/61)).
+- Include requirements files in GitHub Actions cache by @henrikwidlund ([#62](https://github.com/unfoldedcircle/integration-python-library/pull/62)).
+- Updated GitHub actions and test dependencies.
 
 ## v0.7.0 - 2026-05-10
 ### Added
