@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Changes in the next release_
 
+### Added
+- Media-player speaker groups: `GROUPING` feature, `GROUP_MEMBERS` and `GROUP_CANDIDATES` attributes, `JOIN` and
+  `UNJOIN` commands, and the `GroupMember` class for the items of both attributes.
+
 ---
 
 ## v0.8.0 - 2026-12-01

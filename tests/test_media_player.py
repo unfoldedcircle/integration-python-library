@@ -3,7 +3,15 @@ Tests for media player entity.
 """
 
 import unittest
-from ucapi.media_player import SearchMediaFilter, MediaClass, BrowseMediaItem
+from ucapi.media_player import (
+    Attributes,
+    BrowseMediaItem,
+    Commands,
+    Features,
+    GroupMember,
+    MediaClass,
+    SearchMediaFilter,
+)
 
 
 class TestMediaPlayer(unittest.TestCase):
@@ -157,3 +165,44 @@ class TestMediaPlayer(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_grouping_names(self):
+        """Test the names of the speaker group feature, attributes and commands."""
+        self.assertEqual("grouping", Features.GROUPING)
+        self.assertEqual("group_members", Attributes.GROUP_MEMBERS)
+        self.assertEqual("group_candidates", Attributes.GROUP_CANDIDATES)
+        self.assertEqual("join", Commands.JOIN)
+        self.assertEqual("unjoin", Commands.UNJOIN)
+
+    def test_group_member_to_dict(self):
+        """Test that an unset name is not part of the attribute item."""
+        member = GroupMember("media_player.kitchen", "Kitchen")
+        self.assertEqual(
+            {"entity_id": "media_player.kitchen", "name": "Kitchen"}, member.to_dict()
+        )
+
+        member = GroupMember("media_player.kitchen")
+        self.assertEqual({"entity_id": "media_player.kitchen"}, member.to_dict())
+
+    def test_group_member_from_dict(self):
+        """Test creating a GroupMember from a dictionary."""
+        member = GroupMember.from_dict(
+            {"entity_id": "media_player.kitchen", "name": "Kitchen"}
+        )
+        self.assertEqual(GroupMember("media_player.kitchen", "Kitchen"), member)
+
+        member = GroupMember.from_dict({"entity_id": "media_player.kitchen"})
+        self.assertIsNone(member.name)
+
+    def test_group_member_validation(self):
+        """Test the entity_id and name limits of a GroupMember."""
+        GroupMember("media_player.kitchen", "x" * 64)
+
+        with self.assertRaises(ValueError):
+            GroupMember("")
+        with self.assertRaises(ValueError):
+            GroupMember("media_player.kitchen", "")
+        with self.assertRaises(ValueError):
+            GroupMember("media_player.kitchen", "x" * 65)
+        with self.assertRaises(TypeError):
+            GroupMember.from_dict({"name": "Kitchen"})

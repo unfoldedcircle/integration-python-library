@@ -140,6 +140,8 @@ class Features(StrEnum):
     """The player supports searching for media items."""
     SEARCH_MEDIA_CLASSES = "search_media_classes"
     """The player provides a list of media classes as filter for searches."""
+    GROUPING = "grouping"
+    """The player can be grouped with other players for synchronous playback."""
 
 
 class Attributes(StrEnum):
@@ -190,6 +192,18 @@ class Attributes(StrEnum):
 
      Custom classes should be avoided.
      """
+    GROUP_MEMBERS = "group_members"
+    """List of ``GroupMember`` objects: the players grouped with this one for synchronous playback,
+    including this player.
+
+    The group leader is the first item, if there is one. Empty if the player is not grouped.
+    Use ``GroupMember.to_dict()`` for the items of the attribute value.
+    """
+    GROUP_CANDIDATES = "group_candidates"
+    """List of ``GroupMember`` objects: the players this one can be grouped with, without this player.
+
+    Use ``GroupMember.to_dict()`` for the items of the attribute value.
+    """
 
 
 class Commands(StrEnum):
@@ -311,6 +325,17 @@ class Commands(StrEnum):
     """Play or enqueue a media item."""
     CLEAR_PLAYLIST = "clear_playlist"
     """Remove all items from the playback queue. Current playback behavior is integration-dependent (keep playing the current item or clearing everything)."""
+    JOIN = "join"
+    """Group the players in the ``group_members`` parameter with this player.
+
+    This player plays, the others follow it. The parameter is a list of entity identifiers.
+    """
+    UNJOIN = "unjoin"
+    """Remove this player from its group.
+
+    With the optional ``group_members`` parameter, a list of entity identifiers: remove these
+    players from the group of this player instead.
+    """
 
 
 class DeviceClasses(StrEnum):
@@ -601,6 +626,41 @@ class BrowseMediaItem:
             validate_str("media_type", self.media_type, 0)
         if self.thumbnail is not None:
             validate_str("thumbnail", self.thumbnail, 1, 32768)
+
+
+@dataclass
+class GroupMember:
+    """
+    A player in the ``group_members`` and ``group_candidates`` media-player attributes.
+
+    The player does not have to be configured on the Remote.
+    """
+
+    entity_id: str
+    """Entity identifier of the player."""
+    name: str | None = None
+    """Optional fallback display name, 1 to 64 characters.
+
+    It is only shown if the entity is not configured on the Remote.
+    """
+
+    def __post_init__(self) -> None:
+        """Validate the object."""
+        validate_str("entity_id", self.entity_id)
+        if self.name is not None:
+            validate_str("name", self.name, 1, 64)
+
+    def to_dict(self) -> dict[str, str]:
+        """Return the object as an item of the attribute value, without unset fields."""
+        data = {"entity_id": self.entity_id}
+        if self.name is not None:
+            data["name"] = self.name
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "GroupMember":
+        """Create a GroupMember from a dictionary."""
+        return cls(entity_id=data.get("entity_id"), name=data.get("name"))
 
 
 @dataclass(kw_only=True)
