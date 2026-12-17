@@ -162,10 +162,6 @@ class TestMediaPlayer(unittest.TestCase):
         ):
             BrowseMediaItem(media_id="id1", title="Title", thumbnail="a" * 32769)
 
-
-if __name__ == "__main__":
-    unittest.main()
-
     def test_grouping_names(self):
         """Test the names of the speaker group feature, attributes and commands."""
         self.assertEqual("grouping", Features.GROUPING)
@@ -173,6 +169,27 @@ if __name__ == "__main__":
         self.assertEqual("group_candidates", Attributes.GROUP_CANDIDATES)
         self.assertEqual("join", Commands.JOIN)
         self.assertEqual("unjoin", Commands.UNJOIN)
+        self.assertEqual("set_group", Commands.SET_GROUP)
+
+    def test_group_volume_names(self):
+        """Test the names of the group volume features, attributes and commands."""
+        self.assertEqual("group_volume", Features.GROUP_VOLUME)
+        self.assertEqual("group_mute", Features.GROUP_MUTE)
+        self.assertEqual("group_volume", Attributes.GROUP_VOLUME)
+        self.assertEqual("group_muted", Attributes.GROUP_MUTED)
+        self.assertEqual("group_volume", Commands.GROUP_VOLUME)
+        self.assertEqual("group_volume_up", Commands.GROUP_VOLUME_UP)
+        self.assertEqual("group_volume_down", Commands.GROUP_VOLUME_DOWN)
+        self.assertEqual("group_mute_toggle", Commands.GROUP_MUTE_TOGGLE)
+        self.assertEqual("group_mute", Commands.GROUP_MUTE)
+        self.assertEqual("group_unmute", Commands.GROUP_UNMUTE)
+
+    def test_group_member_fixed(self):
+        """Test that the fixed field is only part of the item if it is set."""
+        member = GroupMember("media_player.kitchen", fixed=True)
+        data = {"entity_id": "media_player.kitchen", "fixed": True}
+        self.assertEqual(data, member.to_dict())
+        self.assertEqual(member, GroupMember.from_dict(data))
 
     def test_group_member_to_dict(self):
         """Test that an unset name is not part of the attribute item."""
@@ -206,3 +223,7 @@ if __name__ == "__main__":
             GroupMember("media_player.kitchen", "x" * 65)
         with self.assertRaises(TypeError):
             GroupMember.from_dict({"name": "Kitchen"})
+
+
+if __name__ == "__main__":
+    unittest.main()
