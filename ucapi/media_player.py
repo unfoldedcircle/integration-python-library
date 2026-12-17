@@ -140,6 +140,12 @@ class Features(StrEnum):
     """The player supports searching for media items."""
     SEARCH_MEDIA_CLASSES = "search_media_classes"
     """The player provides a list of media classes as filter for searches."""
+    GROUPING = "grouping"
+    """The player can be grouped with other players for synchronous playback."""
+    GROUP_VOLUME = "group_volume"
+    """The volume of the whole group can be set and adjusted up and down."""
+    GROUP_MUTE = "group_mute"
+    """The whole group can be muted and un-muted."""
 
 
 class Attributes(StrEnum):
@@ -190,6 +196,23 @@ class Attributes(StrEnum):
 
      Custom classes should be avoided.
      """
+    GROUP_MEMBERS = "group_members"
+    """List of ``GroupMember`` objects: the players grouped with this one for synchronous playback,
+    including this player.
+
+    The group leader is the first item, if there is one. Empty if the player is not grouped.
+    A player which is a permanent group lists its speakers and not itself.
+    Use ``GroupMember.to_dict()`` for the items of the attribute value.
+    """
+    GROUP_CANDIDATES = "group_candidates"
+    """List of ``GroupMember`` objects: the players which can be added to the group of this player.
+
+    Use ``GroupMember.to_dict()`` for the items of the attribute value.
+    """
+    GROUP_VOLUME = "group_volume"
+    """Volume of the whole group: 0..100. The volume of the player if it is not grouped."""
+    GROUP_MUTED = "group_muted"
+    """True if all players of the group which can be muted are muted."""
 
 
 class Commands(StrEnum):
@@ -311,6 +334,34 @@ class Commands(StrEnum):
     """Play or enqueue a media item."""
     CLEAR_PLAYLIST = "clear_playlist"
     """Remove all items from the playback queue. Current playback behavior is integration-dependent (keep playing the current item or clearing everything)."""
+    JOIN = "join"
+    """Add the players in the ``group_members`` parameter to the group of this player.
+
+    The parameter is a list of entity identifiers. The command can be sent to any member of a group.
+    """
+    UNJOIN = "unjoin"
+    """Remove this player from its group.
+
+    With the optional ``group_members`` parameter, a list of entity identifiers: remove these
+    players from the group of this player instead.
+    """
+    SET_GROUP = "set_group"
+    """Set the group to this player and the players in the ``group_members`` parameter.
+
+    The parameter is a list of entity identifiers. With an empty list this player plays alone.
+    """
+    GROUP_VOLUME = "group_volume"
+    """Set the volume of the whole group to the ``volume`` parameter: 0..100."""
+    GROUP_VOLUME_UP = "group_volume_up"
+    """Increase the volume of the whole group."""
+    GROUP_VOLUME_DOWN = "group_volume_down"
+    """Decrease the volume of the whole group."""
+    GROUP_MUTE_TOGGLE = "group_mute_toggle"
+    """Toggle the mute state of the whole group."""
+    GROUP_MUTE = "group_mute"
+    """Mute the whole group."""
+    GROUP_UNMUTE = "group_unmute"
+    """Un-mute the whole group."""
 
 
 class DeviceClasses(StrEnum):
@@ -601,6 +652,49 @@ class BrowseMediaItem:
             validate_str("media_type", self.media_type, 0)
         if self.thumbnail is not None:
             validate_str("thumbnail", self.thumbnail, 1, 32768)
+
+
+@dataclass
+class GroupMember:
+    """
+    A player in the ``group_members`` and ``group_candidates`` media-player attributes.
+
+    The player does not have to be configured on the Remote.
+    """
+
+    entity_id: str
+    """Entity identifier of the player."""
+    name: str | None = None
+    """Optional fallback display name, 1 to 64 characters.
+
+    It is only shown if the entity is not configured on the Remote.
+    """
+    fixed: bool = False
+    """The player is a member which cannot be removed from the group."""
+
+    def __post_init__(self) -> None:
+        """Validate the object."""
+        validate_str("entity_id", self.entity_id)
+        if self.name is not None:
+            validate_str("name", self.name, 1, 64)
+
+    def to_dict(self) -> dict[str, str | bool]:
+        """Return the object as an item of the attribute value, without unset fields."""
+        data: dict[str, str | bool] = {"entity_id": self.entity_id}
+        if self.name is not None:
+            data["name"] = self.name
+        if self.fixed:
+            data["fixed"] = True
+        return data
+
+    @classmethod
+    def from_dict(cls, data: dict) -> "GroupMember":
+        """Create a GroupMember from a dictionary."""
+        return cls(
+            entity_id=data.get("entity_id"),
+            name=data.get("name"),
+            fixed=data.get("fixed", False),
+        )
 
 
 @dataclass(kw_only=True)

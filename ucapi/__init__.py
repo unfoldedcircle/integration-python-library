@@ -48,6 +48,7 @@ from .media_player import (  # noqa: F401
     BrowseMediaItem,
     BrowseOptions,
     BrowseResults,
+    GroupMember,
     MediaClass,
     MediaContentType,
     MediaPlayAction,
