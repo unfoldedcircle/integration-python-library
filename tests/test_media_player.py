@@ -184,6 +184,12 @@ class TestMediaPlayer(unittest.TestCase):
         self.assertEqual("group_mute", Commands.GROUP_MUTE)
         self.assertEqual("group_unmute", Commands.GROUP_UNMUTE)
 
+    def test_transfer_playback_names(self):
+        """Test the names of the playback transfer feature, attribute and command."""
+        self.assertEqual("transfer_playback", Features.TRANSFER_PLAYBACK)
+        self.assertEqual("transfer_sources", Attributes.TRANSFER_SOURCES)
+        self.assertEqual("transfer_playback", Commands.TRANSFER_PLAYBACK)
+
     def test_group_member_fixed(self):
         """Test that the fixed field is only part of the item if it is set."""
         member = GroupMember("media_player.kitchen", fixed=True)

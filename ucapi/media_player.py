@@ -146,6 +146,8 @@ class Features(StrEnum):
     """The volume of the whole group can be set and adjusted up and down."""
     GROUP_MUTE = "group_mute"
     """The whole group can be muted and un-muted."""
+    TRANSFER_PLAYBACK = "transfer_playback"
+    """The playback of another player can be moved to the player."""
 
 
 class Attributes(StrEnum):
@@ -213,6 +215,11 @@ class Attributes(StrEnum):
     """Volume of the whole group: 0..100. The volume of the player if it is not grouped."""
     GROUP_MUTED = "group_muted"
     """True if all players of the group which can be muted are muted."""
+    TRANSFER_SOURCES = "transfer_sources"
+    """List of ``GroupMember`` objects: the players whose playback can be moved to this player now.
+
+    Use ``GroupMember.to_dict()`` for the items of the attribute value.
+    """
 
 
 class Commands(StrEnum):
@@ -362,6 +369,12 @@ class Commands(StrEnum):
     """Mute the whole group."""
     GROUP_UNMUTE = "group_unmute"
     """Un-mute the whole group."""
+    TRANSFER_PLAYBACK = "transfer_playback"
+    """Move the playback of another player to this player.
+
+    The optional ``source`` parameter is the entity identifier of the other player. Without it, the
+    driver takes a player which is playing.
+    """
 
 
 class DeviceClasses(StrEnum):
@@ -657,7 +670,9 @@ class BrowseMediaItem:
 @dataclass
 class GroupMember:
     """
-    A player in the ``group_members`` and ``group_candidates`` media-player attributes.
+    A player in a list attribute of the media-player.
+
+    Used in ``group_members``, ``group_candidates`` and ``transfer_sources``.
 
     The player does not have to be configured on the Remote.
     """
