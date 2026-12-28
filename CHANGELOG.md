@@ -9,6 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 _Changes in the next release_
 
+### Added
+- Friendly error messages in the driver setup flow with the new `error_message` field in `SetupError` and
+  `RequestUserInput` ([#83](https://github.com/unfoldedcircle/integration-python-library/pull/83)).
+- Let the user correct rejected input by returning `RequestUserInput` with an `error` or `error_message`. Requires a
+  Remote reporting API version `0.19.0` or newer ([#83](https://github.com/unfoldedcircle/integration-python-library/pull/83)).
+- New `IntegrationSetupError` codes `DRIVER_UNAVAILABLE`, `INVALID_INPUT`, `ABORTED`, `ALREADY_CONFIGURED` and
+  `NOT_SUPPORTED`. Requires a Remote reporting API version `0.19.0` or newer, older versions drop messages with these
+  codes ([#83](https://github.com/unfoldedcircle/integration-python-library/pull/83)).
+- User interface `language` in `DriverSetupRequest` ([#83](https://github.com/unfoldedcircle/integration-python-library/pull/83)).
+
 ---
 
 ## v0.8.0 - 2026-12-01

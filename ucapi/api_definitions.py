@@ -34,14 +34,52 @@ class StatusCodes(IntEnum):
 
 
 class IntegrationSetupError(StrEnum):
-    """More detailed error reason for ``state: ERROR`` condition."""
+    """More detailed error reason for ``state: ERROR`` condition.
+
+    ``INVALID_INPUT`` can also be used to let the user correct the input, see
+    ``RequestUserInput``.
+
+    Attention: ``DRIVER_UNAVAILABLE``, ``INVALID_INPUT``, ``ABORTED``,
+    ``ALREADY_CONFIGURED`` and ``NOT_SUPPORTED`` require a Remote reporting API version
+    ``0.19.0`` or newer. An older Remote drops the whole message if it contains one of
+    these codes. A driver sending them must declare ``"min_core_api": "0.19.0"`` or
+    newer in its driver metadata.
+    """
 
     NONE = "NONE"
+    """No further error information available."""
     NOT_FOUND = "NOT_FOUND"
+    """The device or service to set up could not be found."""
     CONNECTION_REFUSED = "CONNECTION_REFUSED"
+    """The device or service could not be reached."""
     AUTHORIZATION_ERROR = "AUTHORIZATION_ERROR"
+    """The device or service rejected the credentials or the pairing."""
     TIMEOUT = "TIMEOUT"
+    """An operation against the device or service timed out."""
+    DRIVER_UNAVAILABLE = "DRIVER_UNAVAILABLE"
+    """The integration driver is not running or not connected.
+
+    Set by the Remote, a driver has no reason to send it. Requires API version 0.19.0.
+    """
+    INVALID_INPUT = "INVALID_INPUT"
+    """The data provided by the user was rejected. Requires API version 0.19.0."""
+    ABORTED = "ABORTED"
+    """The setup was stopped by a client.
+
+    Set by the Remote, a driver has no reason to send it. Requires API version 0.19.0.
+    """
+    ALREADY_CONFIGURED = "ALREADY_CONFIGURED"
+    """An integration instance already exists and no reconfiguration was requested.
+
+    Requires API version 0.19.0.
+    """
+    NOT_SUPPORTED = "NOT_SUPPORTED"
+    """The driver does not support the requested operation, e.g. reconfiguration.
+
+    Requires API version 0.19.0.
+    """
     OTHER = "OTHER"
+    """Any other error. Use an error message to say what happened."""
 
 
 # Does WsMessages need to be public?
@@ -198,10 +236,16 @@ class DriverSetupRequest(SetupDriver):
     If the initial setup page contains input fields and not just text, the input values
     are returned in the ``setup_data`` dictionary. The key is the input field
     identifier, value contains the input value.
+
+    The optional ``language`` is the language code of the user interface driving the
+    setup, for example ``en`` or ``de_CH``. The texts of the setup pages and error
+    messages should be returned in this language, with an optional ``en`` fallback.
+    It is only sent by a Remote reporting API version ``0.19.0`` or newer.
     """
 
     reconfigure: bool
     setup_data: dict[str, str]
+    language: str | None = None
 
 
 @dataclass
@@ -247,10 +291,28 @@ class SetupAction:
 
 @dataclass
 class RequestUserInput(SetupAction):
-    """Setup action to request user input."""
+    """
+    Setup action to request user input.
+
+    If the data provided by the user is not acceptable, for example a wrong PIN or
+    address, the input page can be requested again with an error. The setup continues,
+    and the user can correct the input:
+
+    - ``error``: ``IntegrationSetupError.INVALID_INPUT``. This is also the default if
+      only an ``error_message`` is set.
+    - ``error_message``: optional message shown to the user with the page, see
+      ``SetupError``.
+
+    Attention: showing an error with the page requires a Remote reporting API version
+    ``0.19.0`` or newer. An older Remote drops the whole message if it contains
+    ``INVALID_INPUT``, and ends the setup with any other error. A driver using it must
+    declare ``"min_core_api": "0.19.0"`` or newer in its driver metadata.
+    """
 
     title: str | dict[str, str]
     settings: list[dict[str, Any]]
+    error: IntegrationSetupError | None = None
+    error_message: str | dict[str, str] | None = None
 
 
 @dataclass
@@ -265,9 +327,21 @@ class RequestUserConfirmation(SetupAction):
 
 @dataclass
 class SetupError(SetupAction):
-    """Setup action to abort setup process due to an error."""
+    """
+    Setup action to abort setup process due to an error.
+
+    The optional ``error_message`` is shown to the user and should be used if the driver
+    knows more than the ``error_type`` can tell, for example "Host 10.0.0.5 unreachable
+    on port 8443". It is plain text without Markdown: either a dictionary with language
+    codes as keys, or a string for an English text. The Remote stores at most 20
+    languages and truncates texts longer than 500 characters.
+
+    The error message requires a Remote reporting API version ``0.19.0`` or newer, an
+    older Remote ignores it.
+    """
 
     error_type: IntegrationSetupError = IntegrationSetupError.OTHER
+    error_message: str | dict[str, str] | None = None
 
 
 class SetupComplete(SetupAction):
