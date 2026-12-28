@@ -1551,7 +1551,7 @@ class IntegrationAPI:
         Request a user input during the driver setup process.
 
         Set an error to let the user correct rejected input. This requires a Remote
-        reporting API version ``0.19.0`` or newer: an older Remote drops the message or
+        reporting API version ``0.55.1`` or newer: an older Remote drops the message or
         ends the setup, see ``RequestUserInput``.
 
         :param websocket: client connection
@@ -1600,9 +1600,9 @@ class IntegrationAPI:
 
         :param websocket: client connection
         :param error: error code, see ``IntegrationSetupError`` for the codes requiring a
-                      Remote reporting API version ``0.19.0`` or newer
+                      Remote reporting API version ``0.55.1`` or newer
         :param error_message: optional plain text message to show to the user. Ignored by
-                              a Remote reporting an API version below ``0.19.0``.
+                              a Remote reporting an API version below ``0.55.1``.
 
         Raises:
             websockets.ConnectionClosed: When the connection is closed.

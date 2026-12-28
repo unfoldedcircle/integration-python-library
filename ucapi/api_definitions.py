@@ -41,9 +41,13 @@ class IntegrationSetupError(StrEnum):
 
     Attention: ``DRIVER_UNAVAILABLE``, ``INVALID_INPUT``, ``ABORTED``,
     ``ALREADY_CONFIGURED`` and ``NOT_SUPPORTED`` require a Remote reporting API version
-    ``0.19.0`` or newer. An older Remote drops the whole message if it contains one of
-    these codes. A driver sending them must declare ``"min_core_api": "0.19.0"`` or
-    newer in its driver metadata.
+    ``0.55.1`` or newer. An older Remote drops the whole message if it contains one of
+    these codes: only send them if the version returned by
+    ``IntegrationAPI.get_version`` is new enough.
+
+    A driver requiring these codes should declare ``"min_core_api": "0.55.1"`` or newer
+    in its driver metadata. This is not yet checked at the moment, but a future release
+    of the Remote core or this library will check it and refuse the connection.
     """
 
     NONE = "NONE"
@@ -59,24 +63,24 @@ class IntegrationSetupError(StrEnum):
     DRIVER_UNAVAILABLE = "DRIVER_UNAVAILABLE"
     """The integration driver is not running or not connected.
 
-    Set by the Remote, a driver has no reason to send it. Requires API version 0.19.0.
+    Set by the Remote, a driver has no reason to send it. Requires API version 0.55.1.
     """
     INVALID_INPUT = "INVALID_INPUT"
-    """The data provided by the user was rejected. Requires API version 0.19.0."""
+    """The data provided by the user was rejected. Requires API version 0.55.1."""
     ABORTED = "ABORTED"
     """The setup was stopped by a client.
 
-    Set by the Remote, a driver has no reason to send it. Requires API version 0.19.0.
+    Set by the Remote, a driver has no reason to send it. Requires API version 0.55.1.
     """
     ALREADY_CONFIGURED = "ALREADY_CONFIGURED"
     """An integration instance already exists and no reconfiguration was requested.
 
-    Requires API version 0.19.0.
+    Requires API version 0.55.1.
     """
     NOT_SUPPORTED = "NOT_SUPPORTED"
     """The driver does not support the requested operation, e.g. reconfiguration.
 
-    Requires API version 0.19.0.
+    Requires API version 0.55.1.
     """
     OTHER = "OTHER"
     """Any other error. Use an error message to say what happened."""
@@ -240,7 +244,7 @@ class DriverSetupRequest(SetupDriver):
     The optional ``language`` is the language code of the user interface driving the
     setup, for example ``en`` or ``de_CH``. The texts of the setup pages and error
     messages should be returned in this language, with an optional ``en`` fallback.
-    It is only sent by a Remote reporting API version ``0.19.0`` or newer.
+    A Remote reporting an API version below ``0.55.1`` may not send it.
     """
 
     reconfigure: bool
@@ -304,9 +308,9 @@ class RequestUserInput(SetupAction):
       ``SetupError``.
 
     Attention: showing an error with the page requires a Remote reporting API version
-    ``0.19.0`` or newer. An older Remote drops the whole message if it contains
-    ``INVALID_INPUT``, and ends the setup with any other error. A driver using it must
-    declare ``"min_core_api": "0.19.0"`` or newer in its driver metadata.
+    ``0.55.1`` or newer. An older Remote drops the whole message if it contains
+    ``INVALID_INPUT``, and ends the setup with any other error. See
+    ``IntegrationSetupError`` about checking the version and ``min_core_api``.
     """
 
     title: str | dict[str, str]
@@ -336,7 +340,7 @@ class SetupError(SetupAction):
     codes as keys, or a string for an English text. The Remote stores at most 20
     languages and truncates texts longer than 500 characters.
 
-    The error message requires a Remote reporting API version ``0.19.0`` or newer, an
+    The error message requires a Remote reporting API version ``0.55.1`` or newer, an
     older Remote ignores it.
     """
 

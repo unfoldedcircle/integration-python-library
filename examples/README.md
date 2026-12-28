@@ -33,7 +33,7 @@ If the user selects the _expert_ option in the main setup screen:
 1. An input screen is shown asking to select an item from a dropdown list.
 2. The chosen option will be shown in the next input screen with another setting, on how many button entities to create.
    - If more than 10 buttons are entered, the same input screen is shown again with an error message, and the user can
-     correct the value. This requires a Remote reporting API version `0.19.0` or newer.
+     correct the value. This requires a Remote reporting API version `0.55.1` or newer.
 3. The number of push buttons are created.
 
 The available input settings are defined in the [Integration-API asyncapi.yaml definition](https://github.com/unfoldedcircle/core-api/tree/main/integration-api)

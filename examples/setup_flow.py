@@ -119,7 +119,7 @@ async def handle_user_data_response(msg: ucapi.UserDataResponse) -> ucapi.SetupA
         if count > MAX_BUTTONS:
             # Show the same page again with an error message: the user can correct the
             # input without starting over.
-            # This requires a Remote reporting API version 0.19.0 or newer!
+            # This requires a Remote reporting API version 0.55.1 or newer!
             return request_button_count(
                 msg.input_values.get("step1.choice", ""),
                 count,
