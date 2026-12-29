@@ -10,6 +10,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 _Changes in the next release_
 
 ### Added
+- Media-player speaker groups: `GROUPING`, `GROUP_VOLUME` and `GROUP_MUTE` features with their commands, the
+  `GROUP_MEMBERS`, `GROUP_CANDIDATES`, `GROUP_VOLUME` and `GROUP_MUTED` attributes, and the `GroupMember` class for the
+  items of the list attributes.
+- Media-player playback transfer: `TRANSFER_PLAYBACK` feature and command, `TRANSFER_SOURCES` attribute.
 - Friendly error messages in the driver setup flow with the new `error_message` field in `SetupError` and
   `RequestUserInput` ([#83](https://github.com/unfoldedcircle/integration-python-library/pull/83)).
 - Let the user correct rejected input by returning `RequestUserInput` with an `error` or `error_message`. Requires a
