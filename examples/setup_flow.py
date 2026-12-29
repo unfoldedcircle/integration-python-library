@@ -7,6 +7,9 @@ from typing import Any
 
 import ucapi
 
+# Limit for the demo to show how to reject user input
+MAX_BUTTONS = 10
+
 loop = asyncio.new_event_loop()
 api = ucapi.IntegrationAPI(loop)
 
@@ -112,7 +115,22 @@ async def handle_user_data_response(msg: ucapi.UserDataResponse) -> ucapi.SetupA
     """
     # values from all screens are returned: check in reverse order
     if "step2.count" in msg.input_values:
-        for x in range(int(msg.input_values["step2.count"])):
+        count = int(msg.input_values["step2.count"])
+        if count > MAX_BUTTONS:
+            # Show the same page again with an error message: the user can correct the
+            # input without starting over.
+            # This requires a Remote reporting API version 0.55.1 or newer!
+            return request_button_count(
+                msg.input_values.get("step1.choice", ""),
+                count,
+                error=ucapi.IntegrationSetupError.INVALID_INPUT,
+                error_message={
+                    "en": f"{count} buttons are too many, the maximum is {MAX_BUTTONS}",
+                    "de": f"{count} Buttons sind zu viele, das Maximum ist {MAX_BUTTONS}",
+                },
+            )
+
+        for x in range(count):
             button = ucapi.Button(
                 f"button{x}",
                 f"Button {x + 1}",
@@ -125,36 +143,57 @@ async def handle_user_data_response(msg: ucapi.UserDataResponse) -> ucapi.SetupA
     if "step1.choice" in msg.input_values:
         choice = msg.input_values["step1.choice"]
         print(f"Chosen color: {choice}")
-        return ucapi.RequestUserInput(
-            {"en": "Step 2"},
-            [
-                {
-                    "id": "info",
-                    "label": {
-                        "en": "Selected value from previous step:",
-                        "de": "Selektierter Wert vom vorherigen Schritt:",
-                    },
-                    "field": {
-                        "label": {
-                            "value": {
-                                "en": choice,
-                            }
-                        }
-                    },
-                },
-                {
-                    "field": {"number": {"value": 1, "min": 1, "max": 100, "steps": 2}},
-                    "id": "step2.count",
-                    "label": {
-                        "en": "Button instance count",
-                        "de": "Anzahl Button Instanzen",
-                    },
-                },
-            ],
-        )
+        return request_button_count(choice)
 
     print("No choice was received")
-    return ucapi.SetupError()
+    # A plain string is an English text. Use a dictionary for multiple languages.
+    return ucapi.SetupError(error_message="No choice was received")
+
+
+def request_button_count(
+    choice: str,
+    count: int = 1,
+    error: ucapi.IntegrationSetupError | None = None,
+    error_message: dict[str, str] | None = None,
+) -> ucapi.RequestUserInput:
+    """
+    Create the input page for the second step.
+
+    :param choice: selected value from the previous step
+    :param count: initial value of the button count field
+    :param error: optional error if the page is shown again after an invalid input
+    :param error_message: optional message to show to the user with the page
+    :return: the setup action to request the button count
+    """
+    return ucapi.RequestUserInput(
+        {"en": "Step 2"},
+        [
+            {
+                "id": "info",
+                "label": {
+                    "en": "Selected value from previous step:",
+                    "de": "Selektierter Wert vom vorherigen Schritt:",
+                },
+                "field": {
+                    "label": {
+                        "value": {
+                            "en": choice,
+                        }
+                    }
+                },
+            },
+            {
+                "field": {"number": {"value": count, "min": 1, "max": 100, "steps": 2}},
+                "id": "step2.count",
+                "label": {
+                    "en": "Button instance count",
+                    "de": "Anzahl Button Instanzen",
+                },
+            },
+        ],
+        error=error,
+        error_message=error_message,
+    )
 
 
 async def cmd_handler(
