@@ -1,7 +1,7 @@
 {
   "driver_id": "setupflow_example",
   "version": "0.0.1",
-  "min_core_api": "0.20.0",
+  "min_core_api": "0.55.1",
   "name": { "en": "Setup Flow Demo" },
   "icon": "uc:integration",
   "description": {

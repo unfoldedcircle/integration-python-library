@@ -1372,14 +1372,20 @@ class IntegrationAPI:
         try:
             action = await self._setup_handler(
                 uc.DriverSetupRequest(
-                    msg_data.get("reconfigure") or False, msg_data["setup_data"]
+                    msg_data.get("reconfigure") or False,
+                    msg_data["setup_data"],
+                    msg_data.get("language"),
                 )
             )
 
             if isinstance(action, uc.RequestUserInput):
                 await self.driver_setup_progress(websocket)
                 await self.request_driver_setup_user_input(
-                    websocket, action.title, action.settings
+                    websocket,
+                    action.title,
+                    action.settings,
+                    action.error,
+                    action.error_message,
                 )
                 result = True
             elif isinstance(action, uc.RequestUserConfirmation):
@@ -1392,7 +1398,9 @@ class IntegrationAPI:
                 await self.driver_setup_complete(websocket)
                 result = True
             elif isinstance(action, uc.SetupError):
-                await self.driver_setup_error(websocket, action.error_type)
+                await self.driver_setup_error(
+                    websocket, action.error_type, action.error_message
+                )
                 result = True
 
         # TODO define custom exceptions?
@@ -1436,7 +1444,11 @@ class IntegrationAPI:
 
             if isinstance(action, uc.RequestUserInput):
                 await self.request_driver_setup_user_input(
-                    websocket, action.title, action.settings
+                    websocket,
+                    action.title,
+                    action.settings,
+                    action.error,
+                    action.error_message,
                 )
                 result = True
             elif isinstance(action, uc.RequestUserConfirmation):
@@ -1448,7 +1460,9 @@ class IntegrationAPI:
                 await self.driver_setup_complete(websocket)
                 result = True
             elif isinstance(action, uc.SetupError):
-                await self.driver_setup_error(websocket, action.error_type)
+                await self.driver_setup_error(
+                    websocket, action.error_type, action.error_message
+                )
                 result = True
 
         # TODO define custom exceptions?
@@ -1526,9 +1540,30 @@ class IntegrationAPI:
         )
 
     async def request_driver_setup_user_input(
-        self, websocket, title: str | dict[str, str], settings: dict[str, Any] | list
+        self,
+        websocket,
+        title: str | dict[str, str],
+        settings: dict[str, Any] | list,
+        error: uc.IntegrationSetupError | None = None,
+        error_message: str | dict[str, str] | None = None,
     ) -> None:
-        """Request a user input during the driver setup process."""
+        """
+        Request a user input during the driver setup process.
+
+        Set an error to let the user correct rejected input. This requires a Remote
+        reporting API version ``0.55.1`` or newer: an older Remote drops the message or
+        ends the setup, see ``RequestUserInput``.
+
+        :param websocket: client connection
+        :param title: page title
+        :param settings: input fields of the page
+        :param error: optional error to show with the page, usually ``INVALID_INPUT``.
+                      Defaults to ``INVALID_INPUT`` if only an error message is set.
+        :param error_message: optional plain text message to show with the page
+
+        Raises:
+            websockets.ConnectionClosed: When the connection is closed.
+        """
         data = {
             "event_type": "SETUP",
             "state": "WAIT_USER_ACTION",
@@ -1536,6 +1571,11 @@ class IntegrationAPI:
                 "input": {"title": _to_language_object(title), "settings": settings}
             },
         }
+        if error_message:
+            data["error_message"] = _to_language_object(error_message)
+            error = error or uc.IntegrationSetupError.INVALID_INPUT
+        if error:
+            data["error"] = error
 
         await self._send_ws_event(
             websocket, uc.WsMsgEvents.DRIVER_SETUP_CHANGE, data, uc.EventCategory.DEVICE
@@ -1549,9 +1589,27 @@ class IntegrationAPI:
             websocket, uc.WsMsgEvents.DRIVER_SETUP_CHANGE, data, uc.EventCategory.DEVICE
         )
 
-    async def driver_setup_error(self, websocket, error="OTHER") -> None:
-        """Send a driver setup error event to Remote Two/3."""
+    async def driver_setup_error(
+        self,
+        websocket,
+        error="OTHER",
+        error_message: str | dict[str, str] | None = None,
+    ) -> None:
+        """
+        Send a driver setup error event to Remote Two/3.
+
+        :param websocket: client connection
+        :param error: error code, see ``IntegrationSetupError`` for the codes requiring a
+                      Remote reporting API version ``0.55.1`` or newer
+        :param error_message: optional plain text message to show to the user. Ignored by
+                              a Remote reporting an API version below ``0.55.1``.
+
+        Raises:
+            websockets.ConnectionClosed: When the connection is closed.
+        """
         data = {"event_type": "STOP", "state": "ERROR", "error": error}
+        if error_message:
+            data["error_message"] = _to_language_object(error_message)
 
         await self._send_ws_event(
             websocket, uc.WsMsgEvents.DRIVER_SETUP_CHANGE, data, uc.EventCategory.DEVICE
